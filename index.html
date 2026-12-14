@@ -233,14 +233,15 @@ const deadline=Date.parse('2027-01-25T17:00:00-06:00');
 function reservation(){
  if(Date.now()>deadline)return '<p>Reservations have closed. Call 316-529-2461 for availability.</p>';
  return `<details class="seat"><summary class="btn btn-gold">Reserve your seat</summary>
-<form class="seatForm"><p>January 28 luncheon · $15 per person</p>
+<form class="seatForm" method="post" target="_blank" rel="noopener" action="${escapeHtml(endpoint)}">
+${endpoint?'<input type="hidden" name="kind" value="luncheon"><label>Email *<input type="email" name="email" required maxlength="150"></label>':''}<p>January 28 luncheon · $15 per person</p>
 <label>Your name *<input name="person" autocomplete="name" required maxlength="80"></label>
 <label>Business or organization<input name="company" maxlength="100"></label>
 <label>Number attending, including you *<input type="number" name="count" required min="1" value="1"></label>
 <label>Guest names<textarea name="guests" maxlength="350" rows="2"></textarea></label>
 <label>Phone<input name="phone" type="tel" autocomplete="tel" maxlength="35"></label>
-<p>Choose an email service below, then press <strong>Send</strong> there to request your seats. This page does not send reservations automatically.</p>
-<button class="btn btn-navy" type="submit">Prepare reservation</button>
+<p>${endpoint?'Check the new tab for confirmation.':'Choose an email service below, then press <strong>Send</strong> there to request your seats. This page does not send reservations automatically.'}</p>
+<button class="btn btn-navy" type="submit">${endpoint?'Send reservation':'Prepare reservation'}</button>
 <div class="choices" hidden><p><a class="btn btn-gold" target="_blank" rel="noopener noreferrer">Open Gmail</a> <a class="btn btn-navy" target="_blank" rel="noopener noreferrer">Open Outlook.com</a></p>
 <p><a class="text-link">Use my email app</a></p><label>Or copy this message into an email to haysvillechamber@gmail.com<textarea readonly rows="7"></textarea></label></div>
 <p role="status" aria-live="polite"></p></form>
@@ -255,6 +256,7 @@ function composeSeat(v){
 $('agenda').addEventListener('input',e=>{const f=e.target.closest('.seatForm');if(f&&!e.target.readOnly)f.querySelector('.choices').hidden=true});
 $('agenda').addEventListener('submit',e=>{
  const f=e.target;if(!f.matches('.seatForm'))return;
+ if(endpoint&&Date.now()<=deadline){f.querySelector('[role=status]').textContent='Check the new tab for confirmation.';return}
  e.preventDefault();
  const box=f.querySelector('.choices'),status=f.querySelector('[role=status]');
  if(Date.now()>deadline){box.hidden=true;status.textContent='Reservations have closed. Call 316-529-2461.';return}
