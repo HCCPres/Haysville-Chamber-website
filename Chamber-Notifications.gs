@@ -1,6 +1,7 @@
 // Deploy from the Chamber account. Only the fixed Chamber inbox receives submissions.
 const inbox='haysvillechamber@gmail.com';
 const forms={
+ luncheon:['January 28, 2027 luncheon RSVP','email','person email count','company guests phone'],
  membershipForm:['Membership application','appEmail','appEmployees appName appEmail appAddress appCity appState appZip','appBusiness appSecond appPhone appCategory appWebsite appMessage'],
  contactForm:['Chamber inquiry','contactEmail','contactName contactEmail contactSubject contactMessage',''],
  eventSubmissionForm:['Event for review','eventContactEmail','eventName eventHost eventDate eventStart eventLocation eventDescription eventContactName eventContactEmail','eventEnd eventLink eventContactPhone']
@@ -16,6 +17,10 @@ function doPost(e){
   if(p.faxcheck||!Object.prototype.hasOwnProperty.call(forms,p.kind))return invalid();
   const [subject,email,mandatory,optional]=forms[p.kind],required=mandatory.split(' ');
   const get=k=>String(p[k]||'').trim();
+  if(p.kind==='luncheon'){
+   if(Date.now()>Date.parse('2027-01-25T17:00:00-06:00'))return page('Reservations have closed. Please call the Chamber.');
+   if(!/^[1-9][0-9]{0,4}$/.test(get('count')))return invalid();
+  }
   if(p.kind==='membershipForm'){
    let i=rates.indexOf(get('appEmployees'));
    if(i<0)return invalid();
