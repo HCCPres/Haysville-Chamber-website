@@ -233,30 +233,32 @@ const deadline=Date.parse('2027-01-25T17:00:00-06:00');
 function reservation(){
  if(Date.now()>deadline)return '<p>Reservations have closed. Call 316-529-2461 for availability.</p>';
  return `<details class="seat"><summary class="btn btn-gold">Reserve your seat</summary>
-<form class="seatForm" method="post" target="_blank" rel="noopener" action="${escapeHtml(endpoint)}">
+<form class="seatForm" method="post" target="_self" action="${escapeHtml(endpoint)}">
 ${endpoint?'<input type="hidden" name="kind" value="luncheon"><label>Email *<input type="email" name="email" required maxlength="150"></label>':''}<p>January 28 luncheon · $15 per person</p>
 <label>Your name *<input name="person" autocomplete="name" required maxlength="80"></label>
 <label>Business or organization<input name="company" maxlength="100"></label>
 <label>Number attending, including you *<input type="number" name="count" required min="1" value="1"></label>
 <label>Guest names<textarea name="guests" maxlength="350" rows="2"></textarea></label>
 <label>Phone<input name="phone" type="tel" autocomplete="tel" maxlength="35"></label>
-<p>${endpoint?'Check the new tab for confirmation.':'Choose an email service below, then press <strong>Send</strong> there to request your seats. This page does not send reservations automatically.'}</p>
+<p>${endpoint?'Your response will appear in this tab.':'Choose an email service below, then press <strong>Send</strong> there to request your seats. This page does not send reservations automatically.'}</p>
 <button class="btn btn-navy" type="submit">${endpoint?'Send reservation':'Prepare reservation'}</button>
 <div class="choices" hidden><p><a class="btn btn-gold" target="_blank" rel="noopener noreferrer">Open Gmail</a> <a class="btn btn-navy" target="_blank" rel="noopener noreferrer">Open Outlook.com</a></p>
 <p><a class="text-link">Use my email app</a></p><label>Or copy this message into an email to haysvillechamber@gmail.com<textarea readonly rows="7"></textarea></label></div>
 <p role="status" aria-live="polite"></p></form>
 <p>Prefer to call? <a href="tel:3165292461">316-529-2461</a></p></details>`
 }
+window.addEventListener('pageshow',()=>{document.querySelectorAll('.seatForm').forEach(f=>{if(endpoint){f.querySelector('button').textContent='Send reservation';f.querySelector('[role=status]').textContent=''}})});
 function composeSeat(v){
  const to='haysvillechamber@gmail.com',subject='RSVP – January 28, 2027 Chamber Luncheon';
  const body=['Please reserve seats for the January 28 luncheon.','Name: '+v.person,'Business: '+v.company,'Number attending: '+v.count,'Guest names: '+v.guests,'Phone: '+v.phone].join('\r\n');
  const query='subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
  return {body,links:['https://mail.google.com/mail/?view=cm&fs=1&to='+to+'&su='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body),'https://outlook.live.com/mail/0/deeplink/compose?to='+to+'&'+query,'mailto:'+to+'?'+query]}
 }
+$('agenda').addEventListener('invalid',e=>{const f=e.target.closest('.seatForm');if(f)f.querySelector('[role=status]').textContent='Please check the highlighted field. Email, name and number attending are required.'},true);
 $('agenda').addEventListener('input',e=>{const f=e.target.closest('.seatForm');if(f&&!e.target.readOnly)f.querySelector('.choices').hidden=true});
 $('agenda').addEventListener('submit',e=>{
  const f=e.target;if(!f.matches('.seatForm'))return;
- if(endpoint&&Date.now()<=deadline){f.querySelector('[role=status]').textContent='Check the new tab for confirmation.';return}
+ if(endpoint&&Date.now()<=deadline){const status=f.querySelector('[role=status]');status.textContent='Sending… Wait for confirmation in this tab.';f.querySelector('button').textContent='Sending…';setTimeout(()=>{status.textContent='If this page has not changed, delivery is unconfirmed. Check your connection or call 316-529-2461.';f.querySelector('button').textContent='Send reservation'},12000);return}
  e.preventDefault();
  const box=f.querySelector('.choices'),status=f.querySelector('[role=status]');
  if(Date.now()>deadline){box.hidden=true;status.textContent='Reservations have closed. Call 316-529-2461.';return}
@@ -329,12 +331,12 @@ for(const [id,title] of Object.entries(routes)){
  const fields=Array.from(f.querySelectorAll('input,select,textarea'));
  fields.forEach(x=>{x.name=x.id;if(x.tagName==='TEXTAREA')x.maxLength=900;else if(x.tagName==='INPUT'&&x.maxLength<0)x.maxLength=150});
  if(endpoint){
-  f.method='post';f.action=endpoint;f.target='_blank';f.rel='noopener';
+  f.method='post';f.action=endpoint;f.target='_self';f.rel='noopener';
   f.insertAdjacentHTML('beforeend','<input type="hidden" name="kind" value="'+id+'"><input aria-hidden="true" tabindex="-1" autocomplete="off" name="faxcheck" style="position:absolute;left:-10000px">');
-  btn.textContent='Send to the Chamber';msg.textContent='Check the confirmation in the new tab. If it fails, email haysvillechamber@gmail.com.'
+  btn.textContent='Send to the Chamber';msg.textContent='Look for confirmation in this tab. If it fails, email haysvillechamber@gmail.com.'
  }
  f.onsubmit=e=>{
-  if(endpoint){status.textContent='Check the new tab for delivery status.';return}
+  if(endpoint){status.textContent='Sending… Wait for confirmation in this tab.';return}
   e.preventDefault();
   const body=fields.filter(x=>!x.disabled&&x.value.trim()).map(x=>x.labels[0].textContent.replace(/ *\*$/,'')+': '+x.value.trim()).join('\n');
   status.textContent='Press Send in your email app. If it did not open, copy the text below and email haysvillechamber@gmail.com.';
