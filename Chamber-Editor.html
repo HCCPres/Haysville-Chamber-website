@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Chamber event editor</title>
+<style>body{max-width:750px;margin:auto;background:#f4f5fc;color:#20244c;font:16px/1.5 Arial;padding:24px}h1,h2{color:#30349a}section{background:white;border-top:5px solid #ffca24;padding:22px;margin-bottom:16px;border-radius:10px}input,textarea,button{display:block;padding:10px;box-sizing:border-box;font:inherit;width:100%;border:1px solid #aaaed2;border-radius:6px;margin:3px 0 14px}button{display:inline-block;background:#30349a;color:white;width:auto;cursor:pointer;margin:5px}label{font-weight:bold}li{margin:10px 0}#notice{font-weight:bold}</style>
+<h1>Chamber event editor</h1><section><h2>1. Open the latest website file</h2><p>Select Chamber-Updated.html the first time. For future changes, select your most recently saved website copy.</p><input type=file accept=".html" id=source aria-label="Website file"><p role=status id=notice></p></section>
+<div id=panel hidden><section><h2>2. Manage approved events</h2><p>Use Haysville time. Enter same-day events only. Past dates automatically disappear from the website.</p><ul id=list></ul><form id=edit>
+<label>Event name<input required name=title maxlength=120></label><label>Date<input required type=date name=date></label><label>Start time<input required type=time name=start></label><label>End time<input required type=time name=end></label><label>Location and address<input required name=location></label><label>Details<textarea name=notes></textarea></label><label>Registration link (optional)<input type=url name=url pattern="https://.+" placeholder="https://"></label>
+<button id=save>Save event to list</button><button type=button id=cancel>Clear fields</button></form></section>
+<section><h2>3. Save a new website copy</h2><details><summary>Optional email notification setup</summary><p>Leave blank for email drafts. Enter only the Chamber’s authorized Google Apps Script web app URL.</p><input id=endpoint aria-label="Chamber web app URL" placeholder="https://script.google.com/macros/s/…/exec"></details>
+<p>Save your event to the list above first. Download and open the new copy to review your changes. This editor does not publish anything. Attach the new file in the website chat to update the review version.</p><button id=download>Download updated website</button></section></div>
+<script>
+const el=id=>document.getElementById(id),form=el('edit'),pattern=/const events=(\[.*\]);\nconst endpoint=("[^"]*");/;
+let website,items,now=-1;
+function clearForm(){form.reset();now=-1;el('save').textContent='Save event to list'}
+el('cancel').onclick=clearForm;
+el('source').onchange=async()=>{
+ el('panel').hidden=true;
+ try{website=await el('source').files[0].text();let m=website.match(pattern);items=JSON.parse(m[1]);el('endpoint').value=JSON.parse(m[2]);clearForm();draw();el('panel').hidden=false;el('notice').textContent='Loaded. Changes stay here until you download the new copy.'}
+ catch{el('notice').textContent='Select a Chamber website HTML file made for this editor.'}
+};
+function draw(){
+ el('list').replaceChildren();
+ items.forEach((event,i)=>{
+  const li=document.createElement('li');li.textContent=event.date+' · '+event.title;
+  for(const label of ['Edit','Remove']){
+   const b=document.createElement('button');b.textContent=label;
+   b.onclick=()=>{if(label==='Edit'){now=i;for(const k of Object.keys(event))form.elements.namedItem(k).value=event[k];el('save').textContent='Update event';form.elements.namedItem('title').focus()}
+   else if(confirm('Remove '+event.title+'?')){items.splice(i,1);clearForm();draw()}};
+   li.append(b)
+  }el('list').append(li)
+ })
+}
+form.onsubmit=e=>{e.preventDefault();const item=Object.fromEntries(new FormData(form));if(item.end<=item.start||!item.title.trim()||!item.location.trim())return alert('Check event name, location and times. End must be later than start.');items[now<0?items.length:now]=item;items.sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));clearForm();draw();el('list').scrollIntoView()};
+el('download').onclick=()=>{
+ let url=el('endpoint').value.trim();
+ if(url&&!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url))return alert('Use the deployed Google Apps Script URL ending in /exec.');
+ const output=website.replace(pattern,()=> 'const events='+JSON.stringify(items).replaceAll('<','\\u003c')+';\nconst endpoint='+JSON.stringify(url)+';');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([output],{type:'text/html'}));a.download='Chamber-Updated.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+</script></html>
