@@ -222,7 +222,7 @@ document.querySelector('#reset').onclick=()=>{filter.value=search.value='';rende
 const members=businesses.filter(b=>b.group==='Chamber Members' && b.category!=='Individual / Couple' && !b.name.startsWith('USD 261'));
 document.querySelector('#featured').innerHTML=Array.from({length:3},(_,i)=>card(members[(Math.floor(Date.now()/86400000)*3+i)%members.length])).join('');
 const events=[{"title": "January Chamber Membership Luncheon", "date": "2027-01-28", "start": "11:30", "end": "13:00", "location": "Haysville Activity Center, 523 Sarah Lane, Haysville, KS 67060", "notes": "Join us for lunch, networking and Chamber updates. $15 per person. Please RSVP by 5 p.m. Monday, January 25, 2027, by email at haysvillechamber@gmail.com or call 316-529-2461.", "url": ""}];
-const endpoint="";
+const endpoint="https://script.google.com/macros/s/AKfycbx9iLpJIIzrSkHNydE5gfGtO5bZ6hYpw-ZyTSE0GUecYHR-tRiW5W7YtJ7cpLcOqFwM/exec";
 const today=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Chicago'});
 const $=id=>document.getElementById(id);
 $('eventDate').min=today;
