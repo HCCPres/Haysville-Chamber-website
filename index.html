@@ -221,7 +221,7 @@ const filter=document.querySelector('#categoryFilter'),search=document.querySele
 document.querySelector('#reset').onclick=()=>{filter.value=search.value='';renderBusinesses();search.focus()};
 const members=businesses.filter(b=>b.group==='Chamber Members' && b.category!=='Individual / Couple' && !b.name.startsWith('USD 261'));
 document.querySelector('#featured').innerHTML=Array.from({length:3},(_,i)=>card(members[(Math.floor(Date.now()/86400000)*3+i)%members.length])).join('');
-const events=[{"title": "January Chamber Membership Luncheon", "date": "2027-01-28", "start": "11:30", "end": "13:00", "location": "Haysville Activity Center, 523 Sarah Lane, Haysville, KS 67060", "notes": "Join us for lunch, networking and Chamber updates. $15 per person. Please RSVP by 5 p.m. Monday, January 25, 2027. Use the form below, email haysvillechamber@gmail.com or call 316-529-2461.", "url": ""}];
+const events=[{"title": "January Chamber Membership Luncheon", "date": "2027-01-28", "start": "11:30", "end": "13:00", "location": "Haysville Activity Center, 523 Sarah Lane, Haysville, KS 67060", "notes": "Join us for lunch, networking and Chamber updates. $16 per person. Please RSVP by 5 p.m. Monday, January 25, 2027. Use the form below, email haysvillechamber@gmail.com or call 316-529-2461.", "url": ""}];
 const endpoint="https://script.google.com/macros/s/AKfycbx9iLpJIIzrSkHNydE5gfGtO5bZ6hYpw-ZyTSE0GUecYHR-tRiW5W7YtJ7cpLcOqFwM/exec";
 const today=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Chicago'});
 const $=id=>document.getElementById(id);
@@ -234,7 +234,7 @@ function reservation(){
  if(Date.now()>deadline)return '<p>Reservations have closed. Call 316-529-2461 for availability.</p>';
  return `<p><strong>1. Reserve your seat</strong></p><p>Already sent your RSVP? Skip to payment. If you use this form, return here with your browser’s Back button after confirmation.</p><details class="seat"><summary class="btn btn-gold">Reserve your seat</summary>
 <form class="seatForm" method="post" target="_self" action="${escapeHtml(endpoint)}">
-${endpoint?'<input type="hidden" name="kind" value="luncheon"><label>Email *<input type="email" name="email" required maxlength="150"></label>':''}<p>January 28 luncheon · $15 per person</p>
+${endpoint?'<input type="hidden" name="kind" value="luncheon"><label>Email *<input type="email" name="email" required maxlength="150"></label>':''}<p>January 28 luncheon · $16 per person</p>
 <label>Your name *<input name="person" autocomplete="name" required maxlength="80"></label>
 <label>Business or organization<input name="company" maxlength="100"></label>
 <label>Number attending, including you *<input type="number" name="count" required min="1" value="1"></label>
@@ -246,7 +246,7 @@ ${endpoint?'<input type="hidden" name="kind" value="luncheon"><label>Email *<inp
 <p><a class="text-link">Use my email app</a></p><label>Or copy this message into an email to haysvillechamber@gmail.com<textarea readonly rows="7"></textarea></label></div>
 <p role="status" aria-live="polite"></p></form>
 <p>Prefer to call? <a href="tel:3165292461">316-529-2461</a></p></details>
-<div class="lunchPay"><strong>2. Pay online</strong><p>In Square, enter <b>January 2027</b> under Monthly Meeting and list the attendee names. Check the number of seats and total before paying.</p><a class="btn btn-navy" target="_blank" rel="noopener noreferrer" href="https://square.link/u/3FWCiRmN">Pay with Square · $15 per person ↗</a><p class="hint">Square opens in a new tab. Payment and RSVP are separate.</p></div>`
+<div class="lunchPay"><strong>2. Pay online</strong><p>In Square, enter <b>January 2027</b> under Monthly Meeting and list the attendee names. Check the number of seats and total before paying.</p><a class="btn btn-navy" target="_blank" rel="noopener noreferrer" href="https://square.link/u/3FWCiRmN">Pay with Square · $16 per person ↗</a><p class="hint">Square opens in a new tab. Payment and RSVP are separate.</p></div>`
 }
 window.addEventListener('pageshow',()=>{document.querySelectorAll('.seatForm').forEach(f=>{if(endpoint){f.querySelector('button').textContent='Send reservation';f.querySelector('[role=status]').textContent=''}})});
 function composeSeat(v){
